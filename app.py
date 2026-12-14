@@ -19,6 +19,32 @@ if os.environ.get("VERCEL"):
 else:
     DB_PATH = SOURCE_DB_PATH
 
+def buat_tabel():
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS produk (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nama TEXT,
+            harga TEXT,
+            gambar TEXT,
+            link TEXT UNIQUE,
+            terakhir_diperbarui DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS riwayat_harga (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            link TEXT,
+            harga TEXT,
+            tanggal DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    conn.commit()
+    conn.close()
 
 def ambil_produk():
     conn = sqlite3.connect(DB_PATH)
