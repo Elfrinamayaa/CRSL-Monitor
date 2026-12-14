@@ -1,19 +1,26 @@
 import sqlite3
 import os
+import shutil
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "crsl.db")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SOURCE_DB_PATH = os.path.join(BASE_DIR, "crsl.db")
+
+if os.environ.get("VERCEL"):
+    DB_PATH = "/tmp/crsl.db"
+
+    if os.path.exists(SOURCE_DB_PATH) and not os.path.exists(DB_PATH):
+        shutil.copy2(SOURCE_DB_PATH, DB_PATH)
+else:
+    DB_PATH = SOURCE_DB_PATH
 
 
-# Membuat koneksi database
 def koneksi_database():
     return sqlite3.connect(DB_PATH)
-
 
 # Membuat tabel database
 def buat_tabel():
     conn = koneksi_database()
     cursor = conn.cursor()
-
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS produk (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,7 +45,6 @@ def buat_tabel():
     conn.close()
 
     print("Database berhasil dibuat!")
-
 
 # Menyimpan produk sekaligus mendeteksi perubahan
 def simpan_produk(daftar_produk):
